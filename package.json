@@ -1,0 +1,25 @@
+{
+  "name": "minmin",
+  "module": "index.ts",
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@fastify/formbody": "^9.0.2",
+    "@fastify/static": "^11.0.0",
+    "@fastify/view": "^12.0.1",
+    "@withautonomi/ant-browser-sdk": "^0.1.5",
+    "@withautonomi/antd": "^0.5.0",
+    "eta": "^4.6.1",
+    "fastify": "^5.12.8",
+    "ky": "^2.2.0",
+    "lodash": "^4.18.1",
+    "parse-torrent": "^11.0.24",
+    "vite": "^8.4.1"
+  }
+}

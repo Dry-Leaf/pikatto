@@ -1,0 +1,107 @@
+import _ from "lodash";
+import path from "node:path"
+import fs from "fs"
+import ky from "ky";
+import { remote } from "parse-torrent";
+import { randomInt } from "crypto";
+import { createHash } from "node:crypto";
+import { RestClient } from "@withautonomi/antd";
+
+type DiscoveredClient = ReturnType<typeof RestClient.autoDiscover>;
+
+let cachedClient: DiscoveredClient | null = null;
+
+function getAutoDiscoveredClient(): DiscoveredClient {
+  if (!cachedClient) {
+    try {
+      cachedClient = RestClient.autoDiscover();
+    } catch (err) {
+      cachedClient = null;
+      throw err;
+    }
+  }
+  return cachedClient;
+}
+
+function getProportionalIndices(arr: any[], pieceLength: number): number[] {
+  const totalLength = arr.length;
+  if (totalLength === 0) return [];
+
+  //balancing piece count and size
+  const count = Math.min(
+    arr.length,
+    Math.max(1, Math.round(Math.sqrt(arr.length) / (pieceLength / 102400)))
+  );
+  const indices = Array.from({ length: totalLength }, (_, i) => i);
+
+  // Fisher-Yates shuffle restricted to the "count" we need
+  for (let i = 0; i < count; i++) {
+    const j = randomInt(i, totalLength - i);
+    // Swap elements at i and j
+    [indices[i], indices[j]] = [indices[j], indices[i]];
+  }
+
+  return indices.slice(0, count);
+}
+
+async function getRangeFromAutonomi(address: string, selections: number[], pieceLength: number): Promise<string[]> {
+  try {
+    const { client, url } = getAutoDiscoveredClient();
+
+    const health = await client.health();
+
+    return Promise.all(selections.map(async (selection) => {
+      // Perform partial read
+      try {
+        const response = await ky(`${url}/v1/data/public/${address}/stream`, {
+          headers: {
+            Range: `bytes=${pieceLength * selection}-${pieceLength * selection + (pieceLength - 1)}`,
+          },
+        });
+
+        const bytes = await response.bytes();
+        // Calculate SHA-1 hash
+        const hash = createHash("sha1").update(bytes).digest("hex");
+        return hash;
+      } catch {
+        return "";
+      }
+    }));
+
+  } catch (error) {
+    console.error("Download failed:", error instanceof Error ? error.message : error);
+    return [];
+  }
+}
+
+export async function verifyPublicAddress(torrentFileLink: string, publicAddress: string): Promise<boolean> {
+  // todo: account for last piece length being different
+  // todo: add domain white
+  // todo: remove 0x from publicAddress if present
+
+  try {
+    const torrentData = await new Promise((resolve, reject) => {
+      remote(torrentFileLink, { timeout: 60 * 1000 }, (err, parsedTorrent) => {
+        if (err) {
+          reject(err);
+        } else {
+          resolve(parsedTorrent);
+        }
+      });
+    });
+
+    const pieces = torrentData["pieces"];
+
+    const pieceLength = torrentData["pieceLength"];
+
+    const selected = getProportionalIndices(pieces, torrentData["pieceLength"]);
+
+    const torrentHashes = selected.map(selection => pieces[selection]);
+
+    const autonomiHashes = await getRangeFromAutonomi(publicAddress, selected, pieceLength);
+
+    return _.isEqual(torrentHashes, autonomiHashes);
+  } catch {
+    return false;
+  }
+}

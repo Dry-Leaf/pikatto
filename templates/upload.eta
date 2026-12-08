@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+    <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Minmin Upload</title>
+    </head>
+    <body>
+        <form action="/upload_address" method="post">
+            <input type="text" id="torrent_file_link" name="torrent_file_link" value=""><br>
+            <input type="text" id="autonomi_public_address" name="autonomi_public_address" value=""><br>
+            <input type="submit" value="Submit">
+        </form>
+    </body>
+</html>
