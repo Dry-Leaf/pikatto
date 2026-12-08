@@ -8,6 +8,12 @@ sqlite3 database.db < schema.sql
 
 # setup
 
+To build main.js
+
+```bash
+bunx vite build
+```
+
 To install dependencies:
 
 ```bash
