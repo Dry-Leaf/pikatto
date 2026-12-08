@@ -1,12 +1,12 @@
-# minmin
+# pikatto
 
-# db setup
+## db setup
 
 ```bash
 sqlite3 database.db < schema.sql
 ```
 
-# setup
+## setup
 
 To build main.js
 

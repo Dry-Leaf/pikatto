@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "minmin",
+      "name": "pikatto",
       "dependencies": {
         "@fastify/formbody": "^9.0.2",
         "@fastify/static": "^11.0.0",
