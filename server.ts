@@ -42,7 +42,11 @@ server.get("/view/:id", (request, reply) => {
   const query = db.query("SELECT * FROM address_book WHERE pageID = ?1");
   const result = query.get(id);
 
-  return reply.view("download", { publicAddress: result["address"], filename: result["filename"] });
+  return reply.view("download", {
+    publicAddress: result["address"],
+    filename: result["filename"],
+    manifestLink: result["manifestLink"]
+  });
 });
 
 server.get("/upload", (request, reply) => {
@@ -55,12 +59,12 @@ server.post("/upload_address", async (request, reply) => {
     body["torrent_file_link"],
     body["autonomi_public_address"]
   );
-  console.log(result);
+  //console.log(result);
 
   if (result !== false) {
     db.run(
-      "INSERT INTO address_book (address, filename) VALUES (?, ?)",
-      body["autonomi_public_address"], result["name"]
+      "INSERT INTO address_book (address, filename, timestamp, manifestLink) VALUES (?, ?, ?, ?)",
+      body["autonomi_public_address"], result["filename"], result["timestamp"], result["manifest_link"]
     );
   }
 

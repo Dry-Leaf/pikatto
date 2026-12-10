@@ -107,17 +107,40 @@ export async function verifyPublicAddress(torrentFileLink: string, publicAddress
 
     const selected =  getProportionalIndices(pieces, torrentData["pieceLength"]);
 
-    const torrentHashes =  selected.map(selection => pieces[selection]);
+    const torrentHashes = selected.map(selection => pieces[selection]);
+
+    //console.log(torrentHashes);
 
     const autonomiHashes = await getRangeFromAutonomi(publicAddress, selected, pieces.length, pieceLength, lastPieceLength);
 
-    const name = torrentData["name"];
-    const created = torrentData["created"];
+    //console.log(autonomiHashes);
 
     if (_.isEqual(torrentHashes, autonomiHashes)) {
-      return { "name": name, "created": created };
+      const filename = torrentData["name"];
+      const timestamp = Math.floor(new Date(torrentData["created"]).getTime() / 1000);
+      const infoHash = torrentData["infoHash"];
+
+      const { client: _, url } = getAutoDiscoveredClient();
+
+      const response = await ky.post(`${url}/v1/manifests/build`, {
+        json: {
+          torrent_info_hashes: [
+              infoHash
+          ],
+          entries: [
+            {
+              path: filename,
+              "address": publicAddress,
+            },
+          ],
+        },
+      });
+
+      const manifest_resp: Record<string, any> = await response.json();
+      return { "filename": filename, "timestamp": timestamp, "manifest_link": manifest_resp["link"] };
     };
-  } catch {
+  } catch (error) {
+    console.error("Verification failed:", error instanceof Error ? error.message : error);
     return false;
   }
 }

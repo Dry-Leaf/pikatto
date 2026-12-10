@@ -1847,7 +1847,7 @@ function Lt(t) {
 	if (!Number.isSafeInteger(t) || t < Y.minFileBytes || t > Y.maxFileBytes) throw new e("INVALID_SOURCE", `File size must be an integer from ${Y.minFileBytes} through ${Y.maxFileBytes} bytes`);
 }
 // node_modules/@withautonomi/ant-browser-sdk/dist/internal/protocol.js
-function X(e) {
+function Rt(e) {
 	return e.map((e) => ({
 		index: e.index,
 		dstHash: e.dst_hash,
@@ -1855,7 +1855,7 @@ function X(e) {
 		srcSize: e.src_size
 	}));
 }
-function Rt(e) {
+function zt(e) {
 	return {
 		name: e.name,
 		address: e.address,
@@ -1864,13 +1864,13 @@ function Rt(e) {
 		blake3: e.blake3,
 		dataMapSize: e.data_map_size,
 		replicas: e.replicas,
-		chunks: X(e.chunks)
+		chunks: Rt(e.chunks)
 	};
 }
-function Z(e) {
+function X(e) {
 	return typeof e == "object" && !!e && "dataMap" in e;
 }
-function zt(t) {
+function Bt(t) {
 	if (!(t.dataMap instanceof Uint8Array) || t.dataMap.byteLength === 0) throw new e("INVALID_SOURCE", "A private file requires its DataMap bytes");
 	return {
 		data_map: t.dataMap,
@@ -1878,7 +1878,7 @@ function zt(t) {
 		content_type: t.contentType ?? ""
 	};
 }
-function Bt(e, t) {
+function Vt(e, t) {
 	return {
 		name: e.name,
 		size: e.size,
@@ -1886,18 +1886,18 @@ function Bt(e, t) {
 		blake3: e.blake3,
 		dataMap: t.slice(),
 		dataMapSize: e.data_map_size,
-		chunks: X(e.chunks),
+		chunks: Rt(e.chunks),
 		replicas: e.replicas
 	};
 }
-function Vt(e) {
+function Ht(e) {
 	return {
 		address: e.address,
 		name: e.name,
 		content_type: e.contentType
 	};
 }
-function Ht(e, t) {
+function Ut(e, t) {
 	return {
 		type: e.type,
 		protocol: e.protocol,
@@ -1908,7 +1908,7 @@ function Ht(e, t) {
 		payment: t
 	};
 }
-function Ut(e) {
+function Wt(e) {
 	return {
 		peerId: e.peer_id,
 		nativeAddresses: [...e.native_addresses],
@@ -1916,15 +1916,15 @@ function Ut(e) {
 		...e.webrtc_direct ? { webrtcDirect: { ...e.webrtc_direct } } : {}
 	};
 }
-function Wt(e) {
+function Gt(e) {
 	return {
-		nodes: e.nodes.map(Ut),
+		nodes: e.nodes.map(Wt),
 		queried: [...e.queried],
 		failures: e.failures.map((e) => ({ ...e }))
 	};
 }
 // node_modules/@withautonomi/ant-browser-sdk/dist/file-reader.js
-var Gt;
+var Kt;
 (class t {
 	address;
 	name;
@@ -1939,7 +1939,7 @@ var Gt;
 		this.#e = e, this.address = t, this.name = e.name, this.size = e.size, this.contentType = e.contentType;
 	}
 	static {
-		Gt = (e, n) => new t(e, n);
+		Kt = (e, n) => new t(e, n);
 	}
 	get closed() {
 		return this.#t;
@@ -1960,7 +1960,7 @@ var Gt;
 		if (t.locked) throw new e("OPEN_FILE_FAILED", "The destination stream is locked");
 		let c = new AbortController(), l = () => c.abort(i(s));
 		s?.addEventListener("abort", l, { once: !0 }), this.#i.add(c);
-		let u = Kt(t);
+		let u = qt(t);
 		try {
 			return await this.#a(() => this.#e.pipeTo(u.stream, {
 				...n,
@@ -2034,7 +2034,7 @@ var Gt;
 		if (this.#t) throw new e("CLIENT_CLOSED", "Public file reader is closed");
 	}
 });
-function Kt(e) {
+function qt(e) {
 	let t, n = !1, r, i = () => (t ??= e.getWriter(), t), a = () => {
 		t?.releaseLock();
 	}, o = async (e) => {
@@ -2067,15 +2067,15 @@ function Kt(e) {
 	};
 }
 // node_modules/@withautonomi/ant-browser-sdk/dist/internal/media.js
-var qt = 1e4, Jt = { type: "autonomi-stream-awake" }, Yt = /\.(mp4|m4v|m4a|webm|ogv|ogg|oga|mov|mp3|wav|flac|aac|mkv)$/i;
-function Xt(e) {
-	return /^(audio|video)\//i.test(e.contentType) || Yt.test(e.name);
+var Jt = 1e4, Yt = { type: "autonomi-stream-awake" }, Xt = /\.(mp4|m4v|m4a|webm|ogv|ogg|oga|mov|mp3|wav|flac|aac|mkv)$/i;
+function Zt(e) {
+	return /^(audio|video)\//i.test(e.contentType) || Xt.test(e.name);
 }
-async function Zt(e) {
+async function Qt(e) {
 	let t = Math.min(e.size, Y.mediaPrimeHeadBytes), n = Math.max(t, e.size - Y.mediaPrimeTailBytes), r = [e.read(0, t)];
 	n < e.size && r.push(e.read(n, e.size - n)), await Promise.allSettled(r);
 }
-var Qt = class {
+var $t = class {
 	#e = /* @__PURE__ */ new Map();
 	#t;
 	#n;
@@ -2086,15 +2086,15 @@ var Qt = class {
 		a(t.signal);
 		let { features: n } = Ue();
 		if (!n.secureContext || !n.serviceWorker) throw new e("MEDIA_FAILED", "Media streaming requires a secure context (HTTPS; localhost is allowed) with service-worker support");
-		let r = new URL(t.serviceWorkerUrl ?? "/autonomi-stream-sw.js", location.href).href, i = $t(t.scope ?? "/");
+		let r = new URL(t.serviceWorkerUrl ?? "/autonomi-stream-sw.js", location.href).href, i = en(t.scope ?? "/");
 		(this.#t !== r || this.#n !== i || navigator.serviceWorker.controller?.scriptURL !== r) && (await this.#o(r, i, t.signal), a(t.signal));
 	}
 	async attach(t, n) {
 		if (a(n.signal), !Number.isSafeInteger(t.size) || t.size < Y.minFileBytes || t.size > Y.mediaMaxFileBytes) throw new e("MEDIA_FAILED", `Media file size must be from ${Y.minFileBytes} through ${Y.mediaMaxFileBytes} bytes`);
 		await this.prepare(n);
-		let r = $t(n.scope ?? "/");
+		let r = en(n.scope ?? "/");
 		this.#r ||= (navigator.serviceWorker.addEventListener("message", this.#a), !0);
-		let i = en(), o = new URL(`__autonomi_stream/${i}/file`, new URL(r, location.origin));
+		let i = tn(), o = new URL(`__autonomi_stream/${i}/file`, new URL(r, location.origin));
 		o.searchParams.set("size", String(t.size)), o.searchParams.set("type", t.contentType || "application/octet-stream"), o.searchParams.set("name", t.name);
 		let s = !1, c = {
 			url: o.href,
@@ -2147,25 +2147,25 @@ var Qt = class {
 		if (c && c.scriptURL !== t) throw new e("MEDIA_FAILED", `A different service worker is already registered for ${i}; merge the Autonomi media bridge into that worker and pass its URL as serviceWorkerUrl`);
 		this.#c(t, n), this.#t = t, this.#n = n, a(r);
 		let l = o && c ? o : await s(navigator.serviceWorker.register(t, { scope: n }), r);
-		await s(navigator.serviceWorker.ready, r), navigator.serviceWorker.controller?.scriptURL !== t && (l.active?.scriptURL, await tn(t, r));
+		await s(navigator.serviceWorker.ready, r), navigator.serviceWorker.controller?.scriptURL !== t && (l.active?.scriptURL, await nn(t, r));
 	}
 	#s() {
 		this.#e.size > 0 && this.#i === void 0 ? this.#i = setInterval(() => {
-			navigator.serviceWorker.controller?.postMessage(Jt);
-		}, qt) : this.#e.size === 0 && this.#i !== void 0 && (clearInterval(this.#i), this.#i = void 0);
+			navigator.serviceWorker.controller?.postMessage(Yt);
+		}, Jt) : this.#e.size === 0 && this.#i !== void 0 && (clearInterval(this.#i), this.#i = void 0);
 	}
 	#c(t, n) {
 		if (this.#t && (this.#t !== t || this.#n !== n)) throw new e("MEDIA_FAILED", "One client cannot use multiple Autonomi media service-worker locations");
 	}
 };
-function $t(e) {
+function en(e) {
 	let t = new URL(e, location.origin).pathname;
 	return t.endsWith("/") ? t : `${t}/`;
 }
-function en() {
+function tn() {
 	return Array.from(crypto.getRandomValues(/* @__PURE__ */ new Uint8Array(16)), (e) => e.toString(16).padStart(2, "0")).join("");
 }
-function tn(t, n) {
+function nn(t, n) {
 	return new Promise((r, a) => {
 		let o = !1, s, c = () => {
 			s !== void 0 && clearTimeout(s), navigator.serviceWorker.removeEventListener("controllerchange", l), n?.removeEventListener("abort", u);
@@ -2180,26 +2180,26 @@ function tn(t, n) {
 	});
 }
 // node_modules/@withautonomi/ant-browser-sdk/dist/internal/window-checkpoint.js
-var nn = "autonomi-browser-sdk/upload-window", rn = 1;
-function an(e, t) {
+var rn = "autonomi-browser-sdk/upload-window", an = 1;
+function on(e, t) {
 	return JSON.stringify({
-		format: nn,
-		version: rn,
+		format: rn,
+		version: an,
 		firstIndex: t.firstIndex,
 		records: t.records,
 		checkpoint: e
 	});
 }
-function on(t) {
+function sn(t) {
 	let n;
 	try {
 		n = JSON.parse(t);
 	} catch {
 		return;
 	}
-	if (typeof n != "object" || !n || !("format" in n) || n.format !== nn) return;
+	if (typeof n != "object" || !n || !("format" in n) || n.format !== rn) return;
 	let { version: r, firstIndex: i, records: a, checkpoint: o } = n;
-	if (r !== rn || !Number.isSafeInteger(i) || i < 0 || !Number.isSafeInteger(a) || a < 1 || typeof o != "string") throw new e("INVALID_SOURCE", "Unsupported or malformed windowed upload checkpoint");
+	if (r !== an || !Number.isSafeInteger(i) || i < 0 || !Number.isSafeInteger(a) || a < 1 || typeof o != "string") throw new e("INVALID_SOURCE", "Unsupported or malformed windowed upload checkpoint");
 	return {
 		window: {
 			firstIndex: i,
@@ -2209,18 +2209,18 @@ function on(t) {
 	};
 }
 // node_modules/@withautonomi/ant-browser-sdk/dist/internal/upload-sources.js
-function sn(t, n) {
-	let r = on(n), { cursor: i } = t;
+function cn(t, n) {
+	let r = sn(n), { cursor: i } = t;
 	if (!r) t.coreCheckpoint = n, i && (i.pinned = {});
 	else {
 		if (!i) throw new e("INVALID_SOURCE", "A windowed upload checkpoint resumes only a File or Blob upload");
 		t.coreCheckpoint = r.checkpoint, i.nextRecord = r.window.firstIndex, i.pinned = { records: r.window.records }, i.windowed = !0;
 	}
 }
-async function cn(e, t, n) {
+async function ln(e, t, n) {
 	n(`Self-encrypting ${e.name} (${e.size} bytes)`, { phase: "preparing" });
 	let r = R().encryptPublicFile(e.bytes), i = r.records.at(-1).content, a = e.visibility === "private" ? r.records.slice(0, -1) : r.records;
-	return dn(e, await t({
+	return fn(e, await t({
 		records: a.map(({ address: e, content: t }) => ({
 			address: e,
 			size: t.byteLength
@@ -2231,11 +2231,11 @@ async function cn(e, t, n) {
 		size: e.size,
 		blake3: r.blake3,
 		dataMapSize: r.data_map_size,
-		chunks: X(r.chunks),
+		chunks: Rt(r.chunks),
 		dataMap: i
 	});
 }
-async function ln(e, t, { report: n, signal: r, wasm: i }) {
+async function un(e, t, { report: n, signal: r, wasm: i }) {
 	let o = e.cursor, s;
 	try {
 		for (await Je();;) {
@@ -2248,7 +2248,7 @@ async function ln(e, t, { report: n, signal: r, wasm: i }) {
 				withholdDataMap: e.visibility === "private",
 				wasm: i,
 				report: n
-			}), await un(s, o, r));
+			}), await dn(s, o, r));
 			let c = o.window, l = c.firstIndex + c.records.length;
 			n(o.windowed ? `Preparing storage for ${e.name} records ${c.firstIndex + 1}-${l}` : `Preparing storage for ${e.name}`, { phase: "preparing" });
 			let u = await t({
@@ -2261,7 +2261,7 @@ async function ln(e, t, { report: n, signal: r, wasm: i }) {
 			} : void 0);
 			if (delete e.coreCheckpoint, delete o.pinned, o.usedMerkle ||= u.paymentMode === "merkle", await ze(o.sessionId, c.firstIndex, l), delete o.window, c.file) {
 				let { file: t } = c;
-				return dn(e, {
+				return fn(e, {
 					...u,
 					paymentMode: o.usedMerkle ? "merkle" : u.paymentMode
 				}, l, {
@@ -2269,7 +2269,7 @@ async function ln(e, t, { report: n, signal: r, wasm: i }) {
 					size: t.size,
 					blake3: t.blake3,
 					dataMapSize: t.data_map_size,
-					chunks: X(t.chunks),
+					chunks: Rt(t.chunks),
 					...c.dataMap ? { dataMap: c.dataMap } : {}
 				});
 			}
@@ -2278,7 +2278,7 @@ async function ln(e, t, { report: n, signal: r, wasm: i }) {
 		s?.close();
 	}
 }
-async function un(e, t, n) {
+async function dn(e, t, n) {
 	try {
 		let r = t.pinned ? t.pinned : { bytes: await Ye() }, i = await e.next(r, n);
 		return t.nextRecord = i.firstIndex + i.records.length, i.file || (t.windowed = !0), i;
@@ -2286,7 +2286,7 @@ async function un(e, t, n) {
 		throw await ze(t.sessionId, t.nextRecord).catch(() => void 0), e;
 	}
 }
-function dn(e, t, n, { address: r, dataMap: i, ...a }) {
+function fn(e, t, n, { address: r, dataMap: i, ...a }) {
 	let o = {
 		...a,
 		name: e.name,
@@ -2308,11 +2308,11 @@ function dn(e, t, n, { address: r, dataMap: i, ...a }) {
 	};
 }
 // node_modules/@withautonomi/ant-browser-sdk/dist/internal/progress.js
-var fn = 0, pn = Math.random().toString(36).slice(2);
-function mn() {
-	return `${pn}-${++fn}`;
+var pn = 0, mn = Math.random().toString(36).slice(2);
+function hn() {
+	return `${mn}-${++pn}`;
 }
-function hn(e, t, n, r, i, o) {
+function gn(e, t, n, r, i, o) {
 	let s = !1, c = `${e} started`, l = { phase: n }, u = (e) => {
 		try {
 			r(Object.freeze(e));
@@ -2340,16 +2340,16 @@ function hn(e, t, n, r, i, o) {
 	}, f;
 }
 // node_modules/@withautonomi/ant-browser-sdk/dist/save.js
-async function gn(t, n = {}) {
-	let i = n.suggestedName ?? t.file.name, c = hn("save", mn(), "saving", (e) => n.onProgress?.(e), n.signal, n.parentOperationId);
+async function _n(t, n = {}) {
+	let i = n.suggestedName ?? t.file.name, c = gn("save", hn(), "saving", (e) => n.onProgress?.(e), n.signal, n.parentOperationId);
 	try {
 		c(`Saving ${i}`);
-		let r = n.fileHandle ?? (n.useFilePicker === !1 ? void 0 : await _n(i, n.signal));
+		let r = n.fileHandle ?? (n.useFilePicker === !1 ? void 0 : await vn(i, n.signal));
 		if (r) {
 			a(n.signal);
-			let e = await s(r.createWritable(), n.signal, void 0, (e) => yn(e, n.signal?.reason));
+			let e = await s(r.createWritable(), n.signal, void 0, (e) => bn(e, n.signal?.reason));
 			try {
-				await s(e.write(t.blob), n.signal, (t) => yn(e, t)), await s(e.close(), n.signal, (t) => yn(e, t));
+				await s(e.write(t.blob), n.signal, (t) => bn(e, t)), await s(e.close(), n.signal, (t) => bn(e, t));
 			} catch (t) {
 				try {
 					await e.abort(t);
@@ -2377,54 +2377,54 @@ async function gn(t, n = {}) {
 		c.finish();
 	}
 }
-async function _n(e, t) {
+async function vn(e, t) {
 	if (a(t), typeof window > "u") return;
 	let n = window;
 	if (n.showSaveFilePicker) try {
 		return await s(n.showSaveFilePicker(e === void 0 ? {} : { suggestedName: e }), t);
 	} catch (e) {
 		if (o(e, t)) throw e;
-		if (vn(e, "SecurityError")) return;
+		if (yn(e, "SecurityError")) return;
 		throw r("SAVE_FAILED", "Could not choose a save destination", e);
 	}
 }
-function vn(e, t) {
+function yn(e, t) {
 	return typeof e == "object" && !!e && "name" in e && e.name === t;
 }
-function yn(e, t) {
+function bn(e, t) {
 	e.abort(t).catch(() => void 0);
 }
 // node_modules/@withautonomi/ant-browser-sdk/dist/manifest.js
-function Q(e) {
+function Z(e) {
 	return typeof e == "object" && !!e && "kind" in e && (e.kind === "embedded" || e.kind === "public") && typeof e.address == "string" && typeof e.name == "string";
 }
-function $(t) {
+function Q(t) {
 	if (t.kind === "embedded") {
 		if (!(t.dataMap instanceof Uint8Array) || t.dataMap.byteLength === 0) throw new e("INVALID_SOURCE", `Manifest entry ${t.name} is embedded but carries no DataMap`);
 		return {
 			dataMap: t.dataMap,
-			name: Sn(t)
+			name: Cn(t)
 		};
 	}
 	return t.address;
 }
-function bn(t) {
+function xn(t) {
 	if (t.sha256 !== void 0) {
 		if (typeof t.sha256 != "string" || !/^[0-9a-f]{64}$/iu.test(t.sha256)) throw new e("INVALID_SOURCE", `Manifest entry ${t.name} has a malformed sha256`);
 		return t.sha256.toLowerCase();
 	}
 }
-async function xn(e, t, n) {
+async function Sn(e, t, n) {
 	let r = globalThis.crypto?.subtle;
 	if (!r) throw Error("WebCrypto, needed to check the manifest entry's sha256, is unavailable outside a secure context");
 	let i = Array.from(new Uint8Array(await r.digest("SHA-256", e)), (e) => e.toString(16).padStart(2, "0")).join("");
 	if (i !== t) throw Error(`${n} does not match its manifest entry's sha256: expected ${t}, got ${i}`);
 }
-function Sn(e) {
+function Cn(e) {
 	return e.name.slice(e.name.lastIndexOf("/") + 1) || e.name;
 }
 // node_modules/@withautonomi/ant-browser-sdk/dist/client.js
-var Cn = "autonomi-file", wn = 3e4, Tn = class n {
+var wn = "autonomi-file", Tn = 3e4, En = class n {
 	#e;
 	#t = [];
 	#n = /* @__PURE__ */ new Set();
@@ -2462,19 +2462,19 @@ var Cn = "autonomi-file", wn = 3e4, Tn = class n {
 		return this.#m([t], n);
 	}
 	static async #m(t, i) {
-		let c = hn("connect", mn(), "initializing", (e) => {
-			i.onProgress && In(i.onProgress, e);
+		let c = gn("connect", hn(), "initializing", (e) => {
+			i.onProgress && Ln(i.onProgress, e);
 		}, i.signal, i.parentOperationId), u, d;
 		try {
 			a(i.signal);
-			let r = i.expectedPaymentNetwork === void 0 ? void 0 : jn(i.expectedPaymentNetwork);
+			let r = i.expectedPaymentNetwork === void 0 ? void 0 : Mn(i.expectedPaymentNetwork);
 			c("Initializing the Autonomi browser core");
-			let o = await s(Me(i.wasm), i.signal), { BrowserNetworkClient: f } = R(), p = t.map(kn);
+			let o = await s(Me(i.wasm), i.signal), { BrowserNetworkClient: f } = R(), p = t.map(An);
 			u = new f(p), c(`Authenticating ${p.length} bootstrap node${p.length === 1 ? "" : "s"}`, { phase: "connecting" }), d = u.connect(r === void 0 ? void 0 : l(r));
-			let m = await s(d, i.signal), h = kn(m.endpoint.multiaddr);
+			let m = await s(d, i.signal), h = An(m.endpoint.multiaddr);
 			if (!p.some((e) => e.multiaddr === h.multiaddr)) throw new e("CONNECTION_FAILED", "Authenticated bootstrap is outside the selected seed profile");
 			if (!m.capabilities.includes("chunk_protocol")) throw new e("CONNECTION_FAILED", "Bootstrap node does not support the shared storage protocol; upgrade ant-node to a version advertising chunk_protocol");
-			let g = An(m.payment), _ = {
+			let g = jn(m.payment), _ = {
 				chainId: g.chain_id,
 				paymentTokenAddress: g.payment_token_address,
 				paymentVaultAddress: g.payment_vault_address
@@ -2484,7 +2484,7 @@ var Cn = "autonomi-file", wn = 3e4, Tn = class n {
 			let v = {
 				bootstrapMultiaddr: h.multiaddr,
 				paymentNetwork: _,
-				bootstrap: Ht(m, _),
+				bootstrap: Ut(m, _),
 				files: []
 			};
 			c(`Connected to authenticated peer ${m.peer_id}`, { phase: "complete" }), a(i.signal);
@@ -2493,7 +2493,7 @@ var Cn = "autonomi-file", wn = 3e4, Tn = class n {
 		} catch (t) {
 			if (u) {
 				let e = u;
-				e.close(), d ? d.then(() => On(e), () => On(e)) : On(e);
+				e.close(), d ? d.then(() => kn(e), () => kn(e)) : kn(e);
 			}
 			let n = o(t, i.signal) ? t : String(t).includes("NETWORK_MISMATCH:") ? new e("NETWORK_MISMATCH", "Authenticated payment network does not match expectedPaymentNetwork", t) : r("CONNECTION_FAILED", "Could not connect to Autonomi", t);
 			throw c.finish({
@@ -2524,12 +2524,12 @@ var Cn = "autonomi-file", wn = 3e4, Tn = class n {
 	onProgress(e) {
 		return this.#a.add(e), () => this.#a.delete(e);
 	}
-	async findClosest(e = Pn(32), t = {}) {
+	async findClosest(e = Fn(32), t = {}) {
 		let n = this.#E(t), i = this.#w("lookup", t.onProgress, n);
 		try {
 			this.#y(), i(`Finding nodes closest to ${e}`);
 			let t = await s(this.#b((t) => t.findClosest(e, i)), n.signal);
-			return i("Closest-node lookup complete", { phase: "complete" }), Wt(t);
+			return i("Closest-node lookup complete", { phase: "complete" }), Gt(t);
 		} catch (e) {
 			let t = o(e, n.signal) ? e : r("LOOKUP_FAILED", "Closest-node lookup failed", e);
 			throw n.fail(t), t;
@@ -2566,7 +2566,7 @@ var Cn = "autonomi-file", wn = 3e4, Tn = class n {
 					visibility: o
 				}, i.id);
 			} else throw TypeError("upload input must be a File, Blob, or Uint8Array");
-			return n.paymentMode !== void 0 && (c.paymentMode = n.paymentMode), n.checkpoint !== void 0 && sn(c, n.checkpoint), n.onCheckpoint !== void 0 && (c.onCheckpoint = n.onCheckpoint), await this.#h(c, r, !1, n.retainOnFailure !== !1, i, s, n.onPaymentSubmitted);
+			return n.paymentMode !== void 0 && (c.paymentMode = n.paymentMode), n.checkpoint !== void 0 && cn(c, n.checkpoint), n.onCheckpoint !== void 0 && (c.onCheckpoint = n.onCheckpoint), await this.#h(c, r, !1, n.retainOnFailure !== !1, i, s, n.onPaymentSubmitted);
 		} catch (e) {
 			let t = o(e, i.signal) ? e : r("UPLOAD_FAILED", "File upload failed", e);
 			throw i.fail(t), t;
@@ -2577,7 +2577,7 @@ var Cn = "autonomi-file", wn = 3e4, Tn = class n {
 	async reconcileFailedUploadPayment(e, t) {
 		if (this.#y(), typeof t?.verifyFailure != "function" || typeof t.onCheckpoint != "function") throw TypeError("Failed payment reconciliation requires verification and durable checkpoint callbacks");
 		try {
-			let n = on(e), r = (e) => n ? an(e, n.window) : e;
+			let n = sn(e), r = (e) => n ? on(e, n.window) : e;
 			return r(await this.#b((i) => i.reconcileFailedUploadPayment(n?.checkpoint ?? e, (e, n) => t.verifyFailure(e, n), (e) => t.onCheckpoint(r(e)))));
 		} catch (e) {
 			throw r("PAYMENT_FAILED", "Could not reconcile failed storage payment", e);
@@ -2626,7 +2626,7 @@ var Cn = "autonomi-file", wn = 3e4, Tn = class n {
 						try {
 							h?.(i.handle);
 						} catch {}
-						return t && c(t, wn);
+						return t && c(t, Tn);
 					}
 				})).then(async (e) => {
 					_ && await _(e), await Promise.all(v);
@@ -2669,7 +2669,7 @@ var Cn = "autonomi-file", wn = 3e4, Tn = class n {
 						try {
 							h?.(i.handle);
 						} catch {}
-						return t && c(t, wn);
+						return t && c(t, Tn);
 					}
 				})).then(async (e) => {
 					f && await f(e), await Promise.all(_);
@@ -2711,16 +2711,16 @@ var Cn = "autonomi-file", wn = 3e4, Tn = class n {
 				let e = async (e, t, r) => {
 					let i = async (e) => {
 						n.coreCheckpoint = e;
-						let t = r ? an(e, r) : e;
+						let t = r ? on(e, r) : e;
 						n.onCheckpoint ? await n.onCheckpoint(t) : (await Ve(n.handle.id, t), n.checkpointStoredLocally = !0);
 					};
 					return await this.#b((r) => r.uploadRecords(e, l(n.network), t, _, m, n.coreCheckpoint, i, n.paymentMode ?? "auto", v));
 				};
-				n.work = (n.cursor ? ln(n, e, {
+				n.work = (n.cursor ? un(n, e, {
 					report: m,
 					signal: p.signal,
 					wasm: this.#p
-				}) : cn(n, e, m)).then((e) => (n.result = lt(n, e), n.result)), await s(n.work, p.signal);
+				}) : ln(n, e, m)).then((e) => (n.result = lt(n, e), n.result)), await s(n.work, p.signal);
 			}
 			a(p.signal);
 			let e = n.result;
@@ -2741,7 +2741,7 @@ var Cn = "autonomi-file", wn = 3e4, Tn = class n {
 		}
 	}
 	async download(t, n = {}) {
-		let i = Q(t) ? $(t) : t, c = Q(t) ? bn(t) : void 0, l = this.#E(n), u = this.#w("download", n.onProgress, l);
+		let i = Z(t) ? Q(t) : t, c = Z(t) ? xn(t) : void 0, l = this.#E(n), u = this.#w("download", n.onProgress, l);
 		try {
 			this.#y();
 			let t = Y.downloadConcurrency, r = n.concurrency ?? t.default;
@@ -2752,10 +2752,10 @@ var Cn = "autonomi-file", wn = 3e4, Tn = class n {
 			let f = {
 				maxMemoryBytes: d,
 				signal: l.signal
-			}, p = await s(this.#b((e) => Z(i) ? e.downloadPrivateFile(zt(i), o, u, f) : e.downloadPublicFile(typeof i == "string" ? i : Vt(i), o, u, f)), l.signal);
+			}, p = await s(this.#b((e) => X(i) ? e.downloadPrivateFile(Bt(i), o, u, f) : e.downloadPublicFile(typeof i == "string" ? i : Ht(i), o, u, f)), l.signal);
 			a(l.signal);
 			let m = p.content.buffer instanceof ArrayBuffer ? new Uint8Array(p.content.buffer, p.content.byteOffset, p.content.byteLength) : new Uint8Array(p.content);
-			c !== void 0 && await s(xn(m, c, p.file.name), l.signal), u(`Downloaded ${p.file.name}`, {
+			c !== void 0 && await s(Sn(m, c, p.file.name), l.signal), u(`Downloaded ${p.file.name}`, {
 				phase: "complete",
 				completed: p.content.byteLength,
 				total: p.content.byteLength,
@@ -2766,35 +2766,35 @@ var Cn = "autonomi-file", wn = 3e4, Tn = class n {
 				blob: new Blob([m], { type: p.file.content_type || "application/octet-stream" }),
 				hash: p.hash
 			};
-			if (Z(i)) return {
+			if (X(i)) return {
 				...h,
-				file: Bt(p.file, i.dataMap)
+				file: Vt(p.file, i.dataMap)
 			};
-			let g = Rt(p.file);
+			let g = zt(p.file);
 			if (this.#D(g), !p.dataMapNode) throw Error("The core did not report the node serving the public DataMap");
 			return {
 				...h,
 				file: g,
-				dataMapNode: Ut(p.dataMapNode)
+				dataMapNode: Wt(p.dataMapNode)
 			};
 		} catch (e) {
-			let t = o(e, l.signal) ? e : r("DOWNLOAD_FAILED", `${En(i)} file download failed`, e);
+			let t = o(e, l.signal) ? e : r("DOWNLOAD_FAILED", `${Dn(i)} file download failed`, e);
 			throw l.fail(t), t;
 		} finally {
 			l.finish();
 		}
 	}
 	async downloadAndSave(e, t = {}) {
-		let n = Q(e) ? $(e) : e, r = this.#E(t), i = this.#w("download-and-save", t.onProgress, r);
+		let n = Z(e) ? Q(e) : e, r = this.#E(t), i = this.#w("download-and-save", t.onProgress, r);
 		try {
 			this.#y(), i("Choosing a download destination", { phase: "saving" });
-			let a = t.suggestedName ?? this.#C(n)?.name, o = t.fileHandle || t.useFilePicker === !1 ? void 0 : await _n(a, r.signal), s = t.fileHandle ?? o, c = await this.download(e, {
+			let a = t.suggestedName ?? this.#C(n)?.name, o = t.fileHandle || t.useFilePicker === !1 ? void 0 : await vn(a, r.signal), s = t.fileHandle ?? o, c = await this.download(e, {
 				...t,
 				parentOperationId: r.id,
 				signal: r.signal
 			});
 			i(`Saving ${c.file.name}`, { phase: "saving" });
-			let l = await gn(c, {
+			let l = await _n(c, {
 				...t,
 				...s ? { fileHandle: s } : { useFilePicker: !1 },
 				parentOperationId: r.id,
@@ -2816,10 +2816,10 @@ var Cn = "autonomi-file", wn = 3e4, Tn = class n {
 		try {
 			if (this.#y(), a(i.signal), n.destination && n.fileHandle) throw new e("INVALID_SOURCE", "Supply either destination or fileHandle");
 			if (n.destination?.locked) throw new e("INVALID_SOURCE", "The destination stream is locked");
-			let r = Q(t) ? $(t) : t, o = n.suggestedName || (Q(t) ? Sn(t) : this.#C(r)?.name) || Cn;
+			let r = Z(t) ? Q(t) : t, o = n.suggestedName || (Z(t) ? Cn(t) : this.#C(r)?.name) || wn;
 			c("Choosing a streaming destination", { phase: "saving" });
 			let d;
-			if (!n.destination && !n.fileHandle && (d = await _n(o, i.signal), !d)) throw new e("SAVE_FAILED", "Streaming saves require a destination WritableStream, a fileHandle, or a browser save picker opened from a user action");
+			if (!n.destination && !n.fileHandle && (d = await vn(o, i.signal), !d)) throw new e("SAVE_FAILED", "Streaming saves require a destination WritableStream, a fileHandle, or a browser save picker opened from a user action");
 			let f = n.fileHandle ?? d;
 			u = n.destination, l = await this.#v(r, {
 				signal: i.signal,
@@ -2901,26 +2901,26 @@ var Cn = "autonomi-file", wn = 3e4, Tn = class n {
 		}
 	}
 	openFile(e, t = {}) {
-		return this.#v(Q(e) ? $(e) : e, t, !1);
+		return this.#v(Z(e) ? Q(e) : e, t, !1);
 	}
 	async #v(e, t, n) {
 		let i = this.#E(t), c = this.#w("open-file", t.onProgress, i), l;
 		try {
-			this.#y(), a(i.signal), l = await s(this.#b((t) => Z(e) ? t.openPrivateFile(zt(e), c, { streaming: n }) : t.openPublicFile(typeof e == "string" ? e : Vt(e), c, { streaming: n })), i.signal, void 0, Dn), a(i.signal);
-			let t = Z(e) ? "" : typeof e == "string" ? Fn(e) : e.address, r = Gt(l, t);
+			this.#y(), a(i.signal), l = await s(this.#b((t) => X(e) ? t.openPrivateFile(Bt(e), c, { streaming: n }) : t.openPublicFile(typeof e == "string" ? e : Ht(e), c, { streaming: n })), i.signal, void 0, On), a(i.signal);
+			let t = X(e) ? "" : typeof e == "string" ? In(e) : e.address, r = Kt(l, t);
 			return c(`Opened ${r.name}`, { phase: "complete" }), l = void 0, r;
 		} catch (t) {
-			l && Dn(l);
-			let n = o(t, i.signal) ? t : r("OPEN_FILE_FAILED", `Could not open the ${En(e).toLowerCase()} file`, t);
+			l && On(l);
+			let n = o(t, i.signal) ? t : r("OPEN_FILE_FAILED", `Could not open the ${Dn(e).toLowerCase()} file`, t);
 			throw i.fail(n), n;
 		} finally {
 			i.finish();
 		}
 	}
 	async createMediaSource(e, t = {}) {
-		let n = Q(e) ? $(e) : e, i = this.#E(t), a = this.#w("media", t.onProgress, i), s, c;
+		let n = Z(e) ? Q(e) : e, i = this.#E(t), a = this.#w("media", t.onProgress, i), s, c;
 		try {
-			this.#y(), a("Opening an Autonomi random-access media reader"), this.#f ??= new Qt();
+			this.#y(), a("Opening an Autonomi random-access media reader"), this.#f ??= new $t();
 			let e = this.#f.prepare({
 				...t,
 				signal: i.signal
@@ -2931,7 +2931,7 @@ var Cn = "autonomi-file", wn = 3e4, Tn = class n {
 				parentOperationId: i.id,
 				signal: i.signal
 			}, !1);
-			return s = r, (t.primePlayback ?? Xt(r)) && (a(`Priming playback of ${r.name}`, { phase: "media" }), Zt(r)), await e, c = await this.#f.attach(r, {
+			return s = r, (t.primePlayback ?? Zt(r)) && (a(`Priming playback of ${r.name}`, { phase: "media" }), Qt(r)), await e, c = await this.#f.attach(r, {
 				...t,
 				signal: i.signal
 			}), a(`Media source ready for ${c.file.name}`, { phase: "complete" }), c;
@@ -2991,10 +2991,10 @@ var Cn = "autonomi-file", wn = 3e4, Tn = class n {
 		}
 	}
 	#C(e) {
-		return typeof e == "string" ? this.files.find((t) => Fn(t.address) === Fn(e)) : e;
+		return typeof e == "string" ? this.files.find((t) => In(t.address) === In(e)) : e;
 	}
 	#w(e, t, n, r = !0) {
-		let i = hn(e, n.id, {
+		let i = gn(e, n.id, {
 			"stream-and-save": "saving",
 			pointer: "opening",
 			connect: "connecting",
@@ -3011,14 +3011,14 @@ var Cn = "autonomi-file", wn = 3e4, Tn = class n {
 		return n.reporters.push(i), i;
 	}
 	#T(e, t) {
-		for (let e of this.#a) In(e, t);
-		e && !this.#a.has(e) && In(e, t);
+		for (let e of this.#a) Ln(e, t);
+		e && !this.#a.has(e) && Ln(e, t);
 	}
 	#E(e) {
 		let t = e.signal, n = new AbortController(), r = () => n.abort(t?.reason);
 		t?.aborted ? r() : t?.addEventListener("abort", r, { once: !0 }), this.#o.add(n);
 		let i = !1, a = { status: "succeeded" }, s = [], c = {
-			id: mn(),
+			id: hn(),
 			...e.parentOperationId === void 0 ? {} : { parentOperationId: e.parentOperationId },
 			reporters: s,
 			signal: n.signal,
@@ -3040,16 +3040,8 @@ var Cn = "autonomi-file", wn = 3e4, Tn = class n {
 		t === -1 ? this.#t.push(z(e)) : this.#t[t] = z(e);
 	}
 };
-function En(e) {
-	return Z(e) ? "Private" : "Public";
-}
 function Dn(e) {
-	try {
-		e.close();
-	} catch {}
-	try {
-		e.free();
-	} catch {}
+	return X(e) ? "Private" : "Public";
 }
 function On(e) {
 	try {
@@ -3059,7 +3051,15 @@ function On(e) {
 		e.free();
 	} catch {}
 }
-function kn(t) {
+function kn(e) {
+	try {
+		e.close();
+	} catch {}
+	try {
+		e.free();
+	} catch {}
+}
+function An(t) {
 	if (typeof t != "string" || t.trim() === "") throw new e("INVALID_SOURCE", "A WebRTC Direct bootstrap multiaddress is required");
 	try {
 		return R().parseWebRtcDirectMultiaddr(t);
@@ -3067,65 +3067,69 @@ function kn(t) {
 		throw new e("INVALID_SOURCE", "Invalid WebRTC Direct bootstrap multiaddress", t);
 	}
 }
-function An(e) {
+function jn(e) {
 	if (typeof e != "object" || !e) throw TypeError("bootstrap node advertises invalid payment configuration");
 	let t = e, n = t.chain_id;
 	if (typeof n != "number") throw TypeError("bootstrap node advertises an invalid payment chain ID");
 	return d(n), {
 		chain_id: n,
-		payment_token_address: Nn(Mn(t.payment_token_address, "payment token address")),
-		payment_vault_address: Nn(Mn(t.payment_vault_address, "payment vault address"))
+		payment_token_address: Pn(Nn(t.payment_token_address, "payment token address")),
+		payment_vault_address: Pn(Nn(t.payment_vault_address, "payment vault address"))
 	};
 }
-function jn(t) {
+function Mn(t) {
 	try {
 		return d(t.chainId), {
 			chainId: t.chainId,
-			paymentTokenAddress: Nn(t.paymentTokenAddress),
-			paymentVaultAddress: Nn(t.paymentVaultAddress)
+			paymentTokenAddress: Pn(t.paymentTokenAddress),
+			paymentVaultAddress: Pn(t.paymentVaultAddress)
 		};
 	} catch (t) {
 		throw new e("INVALID_SOURCE", "expectedPaymentNetwork requires a valid chain ID and both EVM contract addresses", t);
 	}
 }
-function Mn(e, t) {
+function Nn(e, t) {
 	if (typeof e != "string" || e.trim() === "") throw TypeError(`bootstrap node advertises an invalid ${t}`);
 	return e;
 }
-function Nn(e) {
+function Pn(e) {
 	let t = e.trim().replace(/^0x/iu, "").replaceAll(":", "").toLowerCase();
 	if (!/^[0-9a-f]{40}$/u.test(t)) throw TypeError("bootstrap node advertises an invalid payment contract address");
 	return `0x${t}`;
 }
-function Pn(e) {
+function Fn(e) {
 	return Array.from(crypto.getRandomValues(new Uint8Array(e)), (e) => e.toString(16).padStart(2, "0")).join("");
 }
-function Fn(e) {
+function In(e) {
 	return e.trim().replace(/^0x/iu, "").replaceAll(":", "").toLowerCase();
 }
-function In(e, t) {
+function Ln(e, t) {
 	try {
 		e(t);
 	} catch {}
 }
 // src/main.js
-var Ln = document.querySelector("#download"), Rn = document.querySelector("#status"), zn = document.querySelector("#preview"), Bn;
-Ln.addEventListener("click", async function() {
-	Ln.disabled = !0;
-	let e = this.dataset.address;
-	console.log(e);
-	let t, n = new AbortController(), r = setTimeout(() => {
-		n.abort(/* @__PURE__ */ Error("Download timed out after three minutes."));
+var Rn = document.querySelector("#download"), $ = document.querySelector("#status");
+Rn.addEventListener("click", async function() {
+	Rn.disabled = !0;
+	let e = this.dataset.address, t = this.dataset.filename;
+	console.log(t);
+	let n, r = new AbortController(), i = setTimeout(() => {
+		r.abort(/* @__PURE__ */ Error("Download timed out after three minutes."));
 	}, 18e4);
 	try {
-		let r = Ue().operations.download;
-		if (!r.available) throw Error(`Missing browser features: ${r.missing.join(", ")}`);
-		Rn.textContent = "Connecting to Autonomi…", t = await Tn.connect({ signal: n.signal }), Rn.textContent = "Downloading Lucky…";
-		let i = await t.download(e, { signal: n.signal }), a = new Blob([i.bytes], { type: "image/jpeg" });
-		Bn && URL.revokeObjectURL(Bn), Bn = URL.createObjectURL(a), zn.src = Bn, zn.hidden = !1, Rn.textContent = `Downloaded ${i.bytes.length} bytes.`;
+		let i = Ue().operations.streamAndSave;
+		if (!i.available) throw Error(`Missing browser features: ${i.missing.join(", ")}`);
+		$.textContent = "Connecting to Autonomi…", n = await En.connect({ signal: r.signal }), $.textContent = "Downloading file…", await n.streamAndSave(e, {
+			suggestedName: t,
+			signal: r.signal,
+			onProgress: (e) => {
+				e.unit === "bytes" && ($.textContent = `Saved ${e.completed}/${e.total} bytes`);
+			}
+		}), $.textContent = "Download complete.";
 	} catch (e) {
-		Rn.textContent = `Download failed: ${e instanceof Error ? e.message : String(e)}`, console.error(e);
+		$.textContent = `Download failed: ${e instanceof Error ? e.message : String(e)}`, console.error(e);
 	} finally {
-		clearTimeout(r), t?.close(), Ln.disabled = !1;
+		clearTimeout(i), n?.close(), Rn.disabled = !1;
 	}
 });

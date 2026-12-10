@@ -20,6 +20,12 @@ To install dependencies:
 bun install
 ```
 
+To register protocol handler
+
+```bash
+bun .\register_protocol_handler.ts
+```
+
 To run:
 
 ```bash
