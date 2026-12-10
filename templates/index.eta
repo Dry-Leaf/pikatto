@@ -7,6 +7,7 @@
     </head>
     <body>
     <% for (const address of it.addresses) { %>
+        <label><%= address.timestamp %></label>
         <a href="/view/<%= address.pageId %>"><%= address.filename %></a><br><br>
     <% } %>
     </body>

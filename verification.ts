@@ -1,6 +1,4 @@
 import _ from "lodash";
-import path from "node:path"
-import fs from "fs"
 import ky from "ky";
 import { remote } from "parse-torrent";
 import { randomInt } from "crypto";
@@ -32,7 +30,7 @@ function getProportionalIndices(arr: any[], pieceLength: number): number[] {
     arr.length,
     Math.max(1, Math.round(Math.sqrt(arr.length) / (pieceLength / 102400)))
   );
-  const indices = Array.from({ length: totalLength }, (_, i) => i);
+  const indices: number[] = Array.from({ length: totalLength }, (_, i) => i);
 
   // Fisher-Yates shuffle restricted to the "count" we need
   for (let i = 0; i < count; i++) {
@@ -87,8 +85,8 @@ export async function verifyPublicAddress(torrentFileLink: string, publicAddress
   // todo: remove 0x from publicAddress if present
 
   try {
-    const torrentData = await new Promise((resolve, reject) => {
-      remote(torrentFileLink, { timeout: 60 * 1000 }, (err, parsedTorrent) => {
+    const torrentData: Record<string, any> = await new Promise((resolve, reject) => {
+      remote(torrentFileLink, { timeout: 60 * 1000 }, (err: Error, parsedTorrent: Record<string, any>) => {
         if (err) {
           reject(err);
         } else {

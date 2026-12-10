@@ -28,7 +28,7 @@ await server.register(fastifyStatic, {
 await server.register(formBody);
 
 server.get("/", (request, reply) => {
-  const query = db.query(`SELECT * FROM address_book`);
+  const query = db.query(`SELECT pageId, filename, date(timestamp, 'unixepoch') as timestamp FROM address_book`);
   const addresses = query.all();
 
   //console.log(addresses);
