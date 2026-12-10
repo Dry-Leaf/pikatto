@@ -7,8 +7,10 @@
     </head>
     <body>
         <form action="/upload_address" method="post">
-            <input type="text" id="torrent_file_link" name="torrent_file_link" value=""><br>
-            <input type="text" id="autonomi_public_address" name="autonomi_public_address" value=""><br>
+            <label for="torrent_file_link">Torrent File Link</label>
+            <input size="64" type="text" id="torrent_file_link" name="torrent_file_link" value=""><br><br>
+            <label for="autonomi_public_address">Autonomi Public Address</label>
+            <input size="64" pattern="[0-9a-z]{64}" type="text" id="autonomi_public_address" name="autonomi_public_address" value=""><br><br>
             <input type="submit" value="Submit">
         </form>
     </body>

@@ -44,18 +44,24 @@ function getProportionalIndices(arr: any[], pieceLength: number): number[] {
   return indices.slice(0, count);
 }
 
-async function getRangeFromAutonomi(address: string, selections: number[], pieceLength: number): Promise<string[]> {
+async function getRangeFromAutonomi(address: string, selections: number[], pieceCount: number,
+  pieceLength: number, lastPieceLength: number): Promise<string[]> {
   try {
     const { client, url } = getAutoDiscoveredClient();
 
     const health = await client.health();
 
     return Promise.all(selections.map(async (selection) => {
+      let pieceSize = pieceLength;
+      if (selection == (pieceCount - 1)) {
+        pieceSize = lastPieceLength;
+      }
+
       // Perform partial read
       try {
         const response = await ky(`${url}/v1/data/public/${address}/stream`, {
           headers: {
-            Range: `bytes=${pieceLength * selection}-${pieceLength * selection + (pieceLength - 1)}`,
+            Range: `bytes=${pieceLength * selection}-${pieceLength * selection + (pieceSize - 1)}`,
           },
         });
 
@@ -63,7 +69,8 @@ async function getRangeFromAutonomi(address: string, selections: number[], piece
         // Calculate SHA-1 hash
         const hash = createHash("sha1").update(bytes).digest("hex");
         return hash;
-      } catch {
+      } catch (error) {
+        console.error("Download failed:", error instanceof Error ? error.message : error);
         return "";
       }
     }));
@@ -74,7 +81,7 @@ async function getRangeFromAutonomi(address: string, selections: number[], piece
   }
 }
 
-export async function verifyPublicAddress(torrentFileLink: string, publicAddress: string): Promise<boolean> {
+export async function verifyPublicAddress(torrentFileLink: string, publicAddress: string): Promise<any> {
   // todo: account for last piece length being different
   // todo: add domain white
   // todo: remove 0x from publicAddress if present
@@ -90,17 +97,26 @@ export async function verifyPublicAddress(torrentFileLink: string, publicAddress
       });
     });
 
+    //console.log(torrentData);
+
     const pieces = torrentData["pieces"];
 
     const pieceLength = torrentData["pieceLength"];
 
-    const selected = getProportionalIndices(pieces, torrentData["pieceLength"]);
+    const lastPieceLength = torrentData["lastPieceLength"];
 
-    const torrentHashes = selected.map(selection => pieces[selection]);
+    const selected =  getProportionalIndices(pieces, torrentData["pieceLength"]);
 
-    const autonomiHashes = await getRangeFromAutonomi(publicAddress, selected, pieceLength);
+    const torrentHashes =  selected.map(selection => pieces[selection]);
 
-    return _.isEqual(torrentHashes, autonomiHashes);
+    const autonomiHashes = await getRangeFromAutonomi(publicAddress, selected, pieces.length, pieceLength, lastPieceLength);
+
+    const name = torrentData["name"];
+    const created = torrentData["created"];
+
+    if (_.isEqual(torrentHashes, autonomiHashes)) {
+      return { "name": name, "created": created };
+    };
   } catch {
     return false;
   }

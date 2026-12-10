@@ -6,6 +6,8 @@
         <title>pikatto</title>
     </head>
     <body>
-        <a href="/view/1">home</a>
+    <% for (const address of it.addresses) { %>
+        <a href="/view/<%= address.pageId %>"><%= address.filename %></a><br><br>
+    <% } %>
     </body>
 </html>

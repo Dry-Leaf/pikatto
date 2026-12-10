@@ -28,16 +28,21 @@ await server.register(fastifyStatic, {
 await server.register(formBody);
 
 server.get("/", (request, reply) => {
-  return reply.view("index");
+  const query = db.query(`SELECT * FROM address_book`);
+  const addresses = query.all();
+
+  //console.log(addresses);
+
+  return reply.view("index", { addresses });
 });
 
 server.get("/view/:id", (request, reply) => {
   const { id } = request.params;
 
-  const query = db.query("SELECT address FROM address_book WHERE pageID = ?1");
+  const query = db.query("SELECT * FROM address_book WHERE pageID = ?1");
   const result = query.get(id);
 
-  return reply.view("download", { publicAddress: result["address"] });
+  return reply.view("download", { publicAddress: result["address"], filename: result["filename"] });
 });
 
 server.get("/upload", (request, reply) => {
@@ -52,10 +57,10 @@ server.post("/upload_address", async (request, reply) => {
   );
   console.log(result);
 
-  if (result === true) {
+  if (result !== false) {
     db.run(
-      "INSERT INTO address_book (address) VALUES (?)",
-      [body["autonomi_public_address"]]
+      "INSERT INTO address_book (address, filename) VALUES (?, ?)",
+      body["autonomi_public_address"], result["name"]
     );
   }
 
